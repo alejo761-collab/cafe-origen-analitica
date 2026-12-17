@@ -1,6 +1,6 @@
 # Bitacora sobre cafe-origen-analitica
 
-## Dia 1 microreto 1
+## Dia 1
 
 ### Diccionario de datos 
 
@@ -34,3 +34,131 @@
 #### para caso 3: **organizar los precios para ponerle bien a todos.**
 
 #### para caso 4: **creo que borrare esa compra ya que no esta llevando ninguna cantidad**j
+
+---
+
+## DIA 2
+
+### 4. Pseudocódigo de cada indicador
+
+####     4.1 valorVenta(venta)
+
+INICIO valorVenta(venta)
+    SI venta no existe O venta.cantidad no es número O venta.precio no es número ENTONCES
+        RETORNAR 0
+    FIN SI
+    RETORNAR venta.cantidad * venta.precio
+FIN
+
+* INICIO totalVendido(ventas)
+    total <- 0
+    PARA cada venta EN ventas HACER
+        total <- total + valorVenta(venta)
+    FIN PARA
+    RETORNAR total
+FIN
+
+* INICIO unidadesVendidas(ventas)
+    unidades <- 0
+    PARA cada venta EN ventas HACER
+        SI venta.cantidad es número ENTONCES
+            unidades <- unidades + venta.cantidad
+        FIN SI
+    FIN PARA
+    RETORNAR unidades
+FIN
+
+* INICIO ventaMayor(ventas)
+    mayor <- nulo
+    PARA cada venta EN ventas HACER
+        SI mayor es nulo O valorVenta(venta) > valorVenta(mayor) ENTONCES
+            mayor <- venta
+        FIN SI
+    FIN PARA
+    RETORNAR mayor
+FIN
+
+* INICIO ticketPromedio(ventas)
+    totalUnidades <- unidadesVendidas(ventas)
+    SI totalUnidades es igual a 0 ENTONCES
+        RETORNAR 0
+    FIN SI
+    RETORNAR totalVendido(ventas) / totalUnidades
+FIN
+
+* INICIO ventasPorCiudad(ventas, ciudad)
+    total <- 0
+    ciudadBuscada <- quitarEspaciosYConvertirAMinusculasSinTildes(ciudad)
+    PARA cada venta EN ventas HACER
+        ciudadVenta <- quitarEspaciosYConvertirAMinusculasSinTildes(venta.ciudad)
+        SI ciudadVenta es igual a ciudadBuscada ENTONCES
+            total <- total + valorVenta(venta)
+        FIN SI
+    FIN PARA
+    RETORNAR total
+FIN
+
+## Verificación manual y resultados de pruebas (`analitica.js` y `datos.js`)
+
+
+## 1. Traza de `totalVendido(ventas)` con `arrayConDatos`
+
+En `analitica.js`, `valorVenta(venta)` calcula `venta.cantidad * venta.precio` y `totalVendido(ventas)` acumula ese valor en `total` recorriendo `ventas` con `for (const venta of ventas)`.
+
+| Iteración | `id` | `cantidad` | `precio` | `valorVenta(venta)` | `total` antes | `total` después |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Inicio | — | — | — | — | — | `0` |
+| 1 | `1` | `2` | `42000` | `84000` | `0` | `84000` |
+| 2 | `2` | `1` | `26000` | `26000` | `84000` | `110000` |
+| 3 | `3` | `1` | `95000` | `95000` | `110000` | `205000` |
+| 4 | `4` | `1` | `42000` | `42000` | `205000` | `247000` |
+| 5 | `5` | `3` | `45000` | `135000` | `247000` | `382000` |
+| 6 | `6` | `2` | `26000` | `52000` | `382000` | `434000` |
+| 7 | `7` | `1` | `120000` | `120000` | `434000` | `554000` |
+| 8 | `8` | `0` | `42000` | `0` | `554000` | `554000` |
+| 9 | `9` | `2` | `45000` | `90000` | `554000` | `644000` |
+| 10 | `10` | `4` | `42000` | `168000` | `644000` | `812000` |
+| 11 | `11` | `1` | `95000` | `95000` | `812000` | `907000` |
+| 12 | `12` | `3` | `26000` | `78000` | `907000` | `985000` |
+
+- **Cálculo a mano (`arrayConDatos`):** `985000`
+- **Salida del programa (`totalVendido(arrayConDatos)`):** `985000`
+- **Comprobación:** Coincide con el programa.
+
+---
+
+## 2. Traza de `unidadesVendidas(ventas)` con `arrayConDatos`
+
+En `analitica.js`, `unidadesVendidas(ventas)` recorre `ventas` con `for (const u of ventas)` y suma `u.cantidad` en `unidades`.
+
+| Iteración | `id` | `u.cantidad` | `unidades` antes | `unidades` después |
+| :---: | :---: | :---: | :---: | :---: |
+| Inicio | — | — | — | `0` |
+| 1 | `1` | `2` | `0` | `2` |
+| 2 | `2` | `1` | `2` | `3` |
+| 3 | `3` | `1` | `3` | `4` |
+| 4 | `4` | `1` | `4` | `5` |
+| 5 | `5` | `3` | `5` | `8` |
+| 6 | `6` | `2` | `8` | `10` |
+| 7 | `7` | `1` | `10` | `11` |
+| 8 | `8` | `0` | `11` | `11` |
+| 9 | `9` | `2` | `11` | `13` |
+| 10 | `10` | `4` | `13` | `17` |
+| 11 | `11` | `1` | `17` | `18` |
+| 12 | `12` | `3` | `18` | `21` |
+
+- **Cálculo a mano (`arrayConDatos`):** `21`
+- **Salida del programa (`unidadesVendidas(arrayConDatos)`):** `21`
+- **Comprobación:** Coincide con el programa.
+
+## 3. Comportamiento con el arreglo vacío `[]`
+
+| Función | Qué devuelve con `[]` | Motivo |
+| :--- | :---: | :--- |
+| `valorVenta(venta)` | `0` | Si no recibe un objeto con `cantidad` y `precio` numéricos, retorna `0` para evitar `NaN`. |
+| `totalVendido(ventas)` | `0` | No hay ventas que sumar, el acumulado inicial es `0`. |
+| `unidadesVendidas(ventas)` | `0` | No hay unidades que sumar, el contador inicial es `0`. |
+| `ventaMayor(ventas)` | `null` | No existe ningún objeto de venta que pueda considerarse la mayor. |
+| `ticketPromedio(ventas)` | `0` | Evita dividir por `0` (lo cual daría `NaN`) cuando no hay unidades vendidas. |
+| `ventasPorCiudad(ventas, ciudad)` | `0` | Si no hay ventas para evaluar, el total vendido en esa ciudad es `0`. |
+
