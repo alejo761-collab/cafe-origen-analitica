@@ -122,3 +122,59 @@ function ventasPorCiudadM(ventas, ciudad) {
         .map((venta) => valorVenta(venta))
         .reduce((acumulador, valor) => acumulador + valor, 0);
 }
+
+function totalPorCiudad(ventas) {
+    const etiquetasCiudad = {
+        medellin: "Medellín",
+        bogota: "Bogotá",
+        cali: "Cali",
+        pereira: "Pereira"
+    }
+    return ventas.reduce((diccionario, venta) => {
+        const clave = normalizarCiudad(venta.ciudad)
+        if (!clave) return diccionario
+
+        const nombreCiudad = etiquetasCiudad[clave] || venta.ciudad.trim();
+        diccionario[nombreCiudad] = (diccionario[nombreCiudad] || 0) + valorVenta(venta);
+        return diccionario;
+    }, {});
+}
+
+
+function unidadesPorProducto(ventas) {
+    return ventas.reduce((diccionario, venta) => {
+        if (!venta || !venta.producto) return diccionario
+
+        diccionario[venta.producto] = (diccionario[venta.producto] || 0) + venta.cantidad
+        return diccionario
+    }, {})
+}
+
+function topProductosPorValor(ventas,k){
+    const totalesPorProducto = ventas.reduce((diccionario,venta) => {
+        if (!venta || !venta.producto) return diccionario
+        diccionario[venta.producto] = (diccionario[venta.producto] || 0) + valorVenta(venta)
+        return diccionario
+    },{})
+    const entradasOrdenadas = [...Object.entries(totalesPorProducto)].sort(
+        (a,b) => b[1] - a[1]
+    )
+   return entradasOrdenadas
+        .slice(0, k)
+        .map(([producto, totalGenerado]) => ({ producto, totalGenerado }))
+}
+module.exports = {
+    valorVenta,
+    totalVendido,
+    unidadesVendidas,
+    ventaMayor,
+    ticketPromedio,
+    ventasPorCiudad,
+    totalVendidoM,
+    unidadesVendidasM,
+    ventasPorCiudadM,
+    totalPorCiudad,
+    unidadesPorProducto,
+    topProductosPorValor
+};
+
