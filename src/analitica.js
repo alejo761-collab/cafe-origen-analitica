@@ -57,7 +57,7 @@ function ventasPorCiudad(ventas, ciudad) {
 
 
 const arregloVacio = [];
-const arrayUnElemento = [{ciudad:"Latveria"}]
+const arrayUnElemento = [{ ciudad: "Latveria" }]
 const arrayConDatos = ventas
 
 console.log("<===== valorVenta =====>")
@@ -92,20 +92,33 @@ console.log(ticketPromedio(arrayConDatos))
 
 console.log("<=====ventasPorCiudad=====>")
 
-console.log(ventasPorCiudad(arregloVacio,"Medellin" ))
-console.log(ventasPorCiudad(arrayUnElemento,"Medellin" ))
-console.log(ventasPorCiudad(arrayConDatos,"Medellin" ))
+console.log(ventasPorCiudad(arregloVacio, "Medellin"))
+console.log(ventasPorCiudad(arrayUnElemento, "Medellin"))
+console.log(ventasPorCiudad(arrayConDatos, "Medellin"))
 
-
-
-
-function totalVendidoM(ventas) {
-    let total = ventas.reduce((acumulador, venta) => {
-        acumulador += valorVenta(venta)
-        return acumulador
-    }, 0)
-    return total
+function normalizarCiudad(ciudad) {
+    return String(ciudad || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
 }
 
+function totalVendidoM(ventas) {
+    return ventas
+        .map((venta) => valorVenta(venta))
+        .reduce((acumulador, valor) => acumulador + valor, 0);
+}
+function unidadesVendidasM(ventas) {
+    return ventas
+        .map((venta) => venta.cantidad)
+        .reduce((acumulador, cantidad) => acumulador + cantidad, 0);
 
-
+}
+function ventasPorCiudadM(ventas, ciudad) {
+    const ciudadBuscada = normalizarCiudad(ciudad);
+    return ventas
+        .filter((venta) => normalizarCiudad(venta.ciudad) === ciudadBuscada)
+        .map((venta) => valorVenta(venta))
+        .reduce((acumulador, valor) => acumulador + valor, 0);
+}
