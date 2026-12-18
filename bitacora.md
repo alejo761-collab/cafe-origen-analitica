@@ -299,3 +299,38 @@ A partir de tu última medición real $T_{16000}$:
 
 ### 7. Conclusión para la gerente
 El reporte de clientes recurrentes no está fallando; el problema es que revisa las ventas comparando cada compra contra todas las demás de forma cruzada. Con unas pocas ventas eso es instantáneo, pero cuando el historial crece a miles o cientos de miles de registros, el esfuerzo se dispara de golpe y el sistema parece congelarse durante minutos.
+
+
+## Complejidad temporal y espacial: cadena de métodos vs. una pasada
+
+### 1. Comparación de recorridos y arreglos intermedios
+
+| Función | Recorridos completos | Arreglos intermedios creados | Tiempo (Big O) | Espacio adicional (Big O) |
+| :--- | :---: | :---: | :---: | :---: |
+| `totalCiudadCadena` | **4** (`map`, `filter`, `map`, `reduce`) | **3** (salida de `map` 1, `filter` y `map` 2) | $O(n)$ | $O(n)$ |
+| `totalCiudadUnaPasada` | **1** (`for...of`) | **0** | $O(n)$ | $O(1)$ |
+
+### 2. ¿Por qué $O(4n)$ se simplifica a $O(n)$?
+En notación Big O se describe la **tasa de crecimiento asintótica**, no el conteo exacto de instrucciones. Las reglas de simplificación eliminan factores constantes multiplicativos ($c \cdot n \rightarrow O(n)$) porque, cuando $n$ crece mucho, la forma de la curva sigue siendo lineal. Aunque `totalCiudadCadena` haga 4 pasadas y asigne memoria temporal en el camino, su tiempo sigue escalando de forma proporcional a $n$ (con mayor constante y presión sobre el recolector de basura).
+
+### 3. Complejidad espacial de las funciones del motor
+
+| Función | Espacio adicional | Justificación |
+| :--- | :---: | :--- |
+| `valorVenta` | $O(1)$ | Solo opera con propiedades escalares de una venta. |
+| `primeraVenta` | $O(1)$ | Acceso directo por índice sin estructuras auxiliares. |
+| `totalVendido` / `totalVendidoM` | $O(1)$ en ciclo / $O(n)$ si `map` crea arreglo previo | El acumulador es escalar; un `map` previo duplica temporalmente el tamaño. |
+| `unidadesVendidas` / `unidadesVendidasM` | $O(1)$ en ciclo / $O(n)$ si `map` crea arreglo previo | Igual que el total, salvo arreglos intermedios. |
+| `ventaMayor` | $O(1)$ | Guarda solo una referencia al registro máximo actual. |
+| `ticketPromedio` | $O(1)$ | Usa variables escalares de apoyo. |
+| `ventasPorCiudad` / `ventasPorCiudadM` / `totalCiudadUnaPasada` | $O(1)$ | Acumulan un único total numérico sin colecciones proporcionales a $n$. |
+| `ventasDelDia` | $O(n)$ (peor caso) | El arreglo filtrado puede contener hasta todos los registros si todos son del mismo día. |
+| `clientesRecurrentes` | $O(u)$ / $O(n)$ | Guarda los clientes recurrentes encontrados; en el peor caso escala con la cantidad de clientes. |
+| `totalPorCiudad` | $O(u)$ (peor caso $O(n)$) | Diccionario con una clave por ciudad distinta (en este dominio está acotado a las ciudades presentes). |
+| `unidadesPorProducto` | $O(u)$ (peor caso $O(n)$) | Diccionario con una clave por producto distinto. |
+| `topProductosPorValor` | $O(u)$ (peor caso $O(n)$) | Construye diccionario por producto, arreglo de entradas (`Object.entries`), copia con `...` y porción `.slice(0, k)`. |
+
+### 4. Decisión final para el motor
+Dejaría **`totalCiudadUnaPasada`** como implementación principal del motor.
+- **Recursos:** evita 3 arreglos intermedios en cada consulta, reduce el consumo pico de memoria y disminuye la presión sobre el *garbage collector* en servidores con RAM limitada.
+- **Legibilidad:** la función es corta, explícita y fácil de auditar; si se desea mantener la claridad declarativa, se puede extraer la normalización a una ayuda pequeña sin pagar el costo de encadenar múltiples pasadas sobre `ventas`.
