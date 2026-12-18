@@ -335,3 +335,47 @@ Dejaría **`totalCiudadUnaPasada`** como implementación principal del motor.
 - **Recursos:** evita 3 arreglos intermedios en cada consulta, reduce el consumo pico de memoria y disminuye la presión sobre el *garbage collector* en servidores con RAM limitada.
 - **Legibilidad:** la función es corta, explícita y fácil de auditar; si se desea mantener la claridad declarativa, se puede extraer la normalización a una ayuda pequeña sin pagar el costo de encadenar múltiples pasadas sobre `ventas`.
 
+
+---
+
+## DIA 3
+
+## Optimización de `clientesRecurrentes` (Método de resolución)
+
+### 1. Entender
+- **Entradas:** arreglo `ventas` con objetos que contienen `cliente`.
+- **Salidas:** arreglo con los identificadores de clientes que aparecen más de una vez (sin duplicados; el orden puede variar).
+- **Restricciones:** responder en menos de 1 segundo con `100.000` ventas; tolerar registros nulos o sin `cliente`.
+
+### 2. Ejemplos y casos borde
+- **Arreglo vacío `[]`:** devuelve `[]`.
+- **Sin repeticiones `[C01, C02, C03]`:** devuelve `[]`.
+- **Un cliente repetido 3 veces `[C01, C01, C01]`:** devuelve `["C01"]` una sola vez.
+- **Día 1 (12 ventas):** devuelve `["C01", "C02", "C03"]`.
+
+### 3. Fuerza bruta y complejidad
+- La versión original usa dos ciclos `for` anidados más `recurrentes.includes(...)`.
+- **Tiempo:** $O(n^2)$ en comparaciones de pares (hasta $O(n^3)$ en peor caso por `includes`).
+- **Espacio:** $O(u)$ (peor caso $O(n)$) por el arreglo `recurrentes`.
+
+### 4. Optimizar (idea)
+- Eliminar el segundo ciclo y la búsqueda lineal usando estructuras hash en un solo recorrido:
+  - **Enfoque `Set`:** `vistos` (`has`/`add`) para detectar la segunda aparición y `recurrentes` (`add`/`size`) para evitar duplicados.
+  - **Enfoque `Map`:** `conteo` (`has`/`get`/`set`) para acumular compras por cliente y luego filtrar los que tengan `cantidad > 1`.
+
+### 5. Implementar
+- `clientesRecurrentesSet(ventas)` y `comprasPorCliente(ventas)` agregadas en `analitica.js`.
+
+### 6. Probar y medir
+- Paridad verificada (comparando listas ordenadas) en **Día 1** y en **5.000 ventas** generadas.
+
+| `n` | Original (`O(n²)`) | `Set` (`O(n)`) | `Map` (`O(n)`) |
+| :---: | :---: | :---: | :---: |
+| `1.000` | *8.17 ms* | *0.47 ms* | *0.24 ms* |
+| `10.000` | *859.65 ms* | *3.52 ms* | *2.56 ms* |
+| `100.000` | *omitido (>10k)* | *58.56 ms* | *35.10 ms* |
+
+### Intercambio tiempo vs. memoria
+- **Tiempo:** baja de cuadrático a lineal $O(n)$ porque cada consulta/inserción en `Set` y `Map` es en promedio $O(1)$.
+- **Memoria:** sube el espacio auxiliar a $O(u)$ (en el peor caso, si todos los clientes son distintos, $O(n)$), ya que se almacenan claves de clientes en `vistos`/`recurrentes` o en las entradas del `Map`. En un servidor con `100.000` ventas, este costo extra de RAM es asumible a cambio de evitar bloqueos de minutos.
+omitido (>10k)' │ '58.56 ms' │ '35.10 ms' 
