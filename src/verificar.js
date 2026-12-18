@@ -8,7 +8,7 @@ const {
     ventasPorCiudadM,
     totalPorCiudad,
     unidadesPorProducto,
-    topProductosPorValor
+    topProductosPorValor,
 } = require("./analitica");
 
 const ordenOriginalIds = ventas.map((v) => v.id)

@@ -163,6 +163,12 @@ function topProductosPorValor(ventas,k){
         .slice(0, k)
         .map(([producto, totalGenerado]) => ({ producto, totalGenerado }))
 }
+function ventasDelDia(ventas,fecha){
+    if(!Array.isArray(ventas)) return []
+    const fechaBuscada = String(fecha || "").trim()
+    return ventas.filter((venta) => String(venta.fecha || "").trim() === fechaBuscada)
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -175,6 +181,8 @@ module.exports = {
     ventasPorCiudadM,
     totalPorCiudad,
     unidadesPorProducto,
-    topProductosPorValor
+    topProductosPorValor,
+    ventasDelDia
 };
+
 

@@ -207,3 +207,24 @@ En `analitica.js`, `unidadesVendidas(ventas)` recorre `ventas` con `for (const u
    - **¿Qué transformo?** Primero acumulo `{ [producto]: totalGenerado }`, luego convierto a arreglo con `[...Object.entries(...)]` y al final mapeo los `k` mejores a objetos `{ producto, totalGenerado }`.
    - **¿Qué acumulo?** El ingreso total (`valorVenta(venta)`) generado por cada producto.
    - **¿Cómo agrupo?** Primero agrupo el dinero total por `venta.producto` en un objeto diccionario, copio el arreglo de entradas con el operador de propagación (`...`), ordeno de mayor a menor con `.sort((a, b) => b[1] - a[1])` sin mutar `ventas` y tomo `k` con `.slice(0, k)`.
+
+
+   ## Depuración de errores reportados (v0.1)
+
+### Error 1: "Bogotá aparecía dos veces"
+
+- **Síntoma:** Al listar las ventas por ciudad en una versión preliminar, `"Bogotá"` se mostraba duplicada en lugar de un solo grupo.
+- **Entrada que lo produce:** Registros con espacios, mayúsculas o tildes variables en `ciudad` (por ejemplo `"Bogotá"` y `"Bogotá "` o `"Medellín"` y `"medellín"`).
+- **Hipótesis:** La agrupación o comparación usaba `venta.ciudad` sin normalizar (`trim`, minúsculas y sin tildes), creando claves distintas.
+- **Prueba realizada:** Se revisó `totalPorCiudad(ventas)` con `datos.js` (donde `"Medellín"` y `"medellín"` conviven y se prueban variantes con espacio). Al ejecutar `node src/reporte.js`, `Object.entries(totalPorCiudad(ventas))` muestra cuatro ciudades sin duplicados (`Medellín`, `Bogotá`, `Cali`, `Pereira`).
+- **Causa:** Ausencia de normalización de cadenas al generar o consultar las claves de ciudad.
+- **Corrección:** Normalizar con `normalizarCiudad` (`.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")`) y mapear a la etiqueta canónica antes de acumular.
+
+### Error 2: "El ticket promedio daba NaN cuando filtraba un día sin ventas"
+
+- **Síntoma:** Al consultar el ticket promedio de una fecha sin registros, el resultado era `NaN`.
+- **Entrada que lo produce:** `ventasDelDia(ventas, "2026-09-10")` (retorna `[]`), seguida de una división `total / unidades` cuando `unidades === 0`.
+- **Hipótesis:** Dividir `0 / 0` en JavaScript produce `NaN` cuando no hay ventas en el día filtrado.
+- **Prueba realizada:** Se ejecutó `node src/reporte.js` con `"2026-09-01"` (día con ventas) y `"2026-09-10"` (día sin ventas). En `"2026-09-10"` se imprime `"Sin ventas registradas para este día."`, `Total vendido : $ 0`, `Unidades      : 0` y `Ticket prom.  : $ 0`, sin `NaN` ni `undefined`.
+- **Causa:** Falta de verificación de arreglo vacío / división por cero al calcular el promedio diario.
+- **Corrección:** Validar `ventasDia.length === 0` y `unidadesDia > 0` antes de dividir, devolviendo `0` (`$ 0`) cuando no hay ventas.
