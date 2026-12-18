@@ -150,21 +150,21 @@ function unidadesPorProducto(ventas) {
     }, {})
 }
 
-function topProductosPorValor(ventas,k){
-    const totalesPorProducto = ventas.reduce((diccionario,venta) => {
+function topProductosPorValor(ventas, k) {
+    const totalesPorProducto = ventas.reduce((diccionario, venta) => {
         if (!venta || !venta.producto) return diccionario
         diccionario[venta.producto] = (diccionario[venta.producto] || 0) + valorVenta(venta)
         return diccionario
-    },{})
+    }, {})
     const entradasOrdenadas = [...Object.entries(totalesPorProducto)].sort(
-        (a,b) => b[1] - a[1]
+        (a, b) => b[1] - a[1]
     )
-   return entradasOrdenadas
+    return entradasOrdenadas
         .slice(0, k)
         .map(([producto, totalGenerado]) => ({ producto, totalGenerado }))
 }
-function ventasDelDia(ventas,fecha){
-    if(!Array.isArray(ventas)) return []
+function ventasDelDia(ventas, fecha) {
+    if (!Array.isArray(ventas)) return []
     const fechaBuscada = String(fecha || "").trim()
     return ventas.filter((venta) => String(venta.fecha || "").trim() === fechaBuscada)
 }
@@ -182,38 +182,38 @@ function clientesRecurrentes(ventas) {
     return recurrentes;
 }
 
-function normalizarTextoCiudad(ciudad){
+function normalizarTextoCiudad(ciudad) {
     return String(ciudad || "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
 }
 
-function totalCiudadCadena(ventas,ciudad){
+function totalCiudadCadena(ventas, ciudad) {
     const ciudadBuscada = normalizarTextoCiudad(ciudad)
 
     return ventas
-    .map((venta) => ({
-    ciudadNormalizada: normalizarTextoCiudad(venta && venta.ciudad),
-    cantidad: venta && typeof venta.cantidad === "number" ? venta.cantidad : 0,
-    precio : venta && typeof venta.precio === "number" ? venta.precio : 0      
-    } ))
-    .filter((item) => item.ciudadNormalizada === ciudadBuscada)
-    .map((item) => item.cantidad * item.precio)
-    .reduce((acumulador,valor) => acumulador + valor, 0)
+        .map((venta) => ({
+            ciudadNormalizada: normalizarTextoCiudad(venta && venta.ciudad),
+            cantidad: venta && typeof venta.cantidad === "number" ? venta.cantidad : 0,
+            precio: venta && typeof venta.precio === "number" ? venta.precio : 0
+        }))
+        .filter((item) => item.ciudadNormalizada === ciudadBuscada)
+        .map((item) => item.cantidad * item.precio)
+        .reduce((acumulador, valor) => acumulador + valor, 0)
 
 }
-function totalCiudadUnaPasada(ventas,ciudad){
+function totalCiudadUnaPasada(ventas, ciudad) {
     const ciudadBuscada = normalizarTextoCiudad(ciudad)
     let total = 0
 
-    for(const venta of ventas){
-        if(!venta) continue
-        if(normalizarTextoCiudad(venta.ciudad) === ciudadBuscada){
+    for (const venta of ventas) {
+        if (!venta) continue
+        if (normalizarTextoCiudad(venta.ciudad) === ciudadBuscada) {
             const cantidad = typeof venta.cantidad === "number" ? venta.cantidad : 0
             const precio = typeof venta.cantidad === "number" ? venta.precio : 0
-        total += cantidad * precio
+            total += cantidad * precio
         }
     }
     return total
@@ -262,6 +262,110 @@ function comprasPorCliente(ventas) {
     return conteo
 }
 
+function comboRegaloFuerzaBruta(catalogo, valor) {
+    if (!Array.isArray(catalogo) || catalogo.lengt < 2) {
+
+        return null
+    }
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            const p1 = catalogo[i]
+            const p2 = catalogo[j]
+            if (p1.producto !== p2.producto && p1.precio + p2.precio === valor) {
+                return [p1, p2]
+            }
+        }
+    }
+
+    return null
+}
+function comboRegalo(catalogo, valor) {
+    if (!Array.isArray(catalogo) || catalogo.length < 2) {
+        return null
+    }
+
+    const preciosVistos = new Map()
+
+    for (const item of catalogo) {
+        const complemento = valor - item.precio
+
+        if (preciosVistos.has(complemento)) {
+            const otroProducto = preciosVistos.get(complemento);
+            if (otroProducto.producto !== item.producto) {
+                return [otroProducto, item]
+            }
+        }
+
+        if (!preciosVistos.has(item.precio)) {
+            preciosVistos.set(item.precio, item)
+        }
+    }
+
+    return null
+}
+function productoEstrellaPorCiudad(ventas) {
+    if (!Array.isArray(ventas) || ventas.length === 0) {
+        return {};
+    }
+
+    const frecuenciasPorCiudad = new Map();
+
+    for (const venta of ventas) {
+        if (!venta || !venta.ciudad || !venta.producto) continue
+
+        const ciudad = normalizarCiudad(venta.ciudad)
+        if (!ciudad) continue;
+
+        if (!frecuenciasPorCiudad.has(ciudad)) {
+            frecuenciasPorCiudad.set(ciudad, new Map())
+        }
+
+        const conteoProductos = frecuenciasPorCiudad.get(ciudad)
+        const actual = conteoProductos.get(venta.producto) || 0
+        conteoProductos.set(venta.producto, actual + 1)
+    }
+
+    const resultado = {};
+    for (const [ciudad, conteoProductos] of frecuenciasPorCiudad.entries()) {
+        let estrella = null
+        let maxApariciones = 0
+
+        for (const [producto, cantidad] of conteoProductos.entries()) {
+            if (cantidad > maxApariciones) {
+                maxApariciones = cantidad
+                estrella = producto
+            }
+        }
+
+        resultado[ciudad] = estrella
+    }
+
+    return resultado
+}
+function primerClienteUnico(ventas) {
+    if (!Array.isArray(ventas) || ventas.length === 0) {
+        return null
+    }
+
+    const conteoClientes = new Map()
+
+    for (const venta of ventas) {
+        if (!venta || !venta.cliente) continue;
+        const actual = conteoClientes.get(venta.cliente) || 0;
+        conteoClientes.set(venta.cliente, actual + 1)
+    }
+
+    for (const venta of ventas) {
+        if (!venta || !venta.cliente) continue;
+        if (conteoClientes.get(venta.cliente) === 1) {
+            return venta.cliente
+        }
+    }
+
+    return null
+}
+
+
 
 module.exports = {
     valorVenta,
@@ -281,7 +385,11 @@ module.exports = {
     totalCiudadCadena,
     totalCiudadUnaPasada,
     clientesRecurrentesSet,
-    comprasPorCliente
+    comprasPorCliente,
+    comboRegaloFuerzaBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico
 };
 
 

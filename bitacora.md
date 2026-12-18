@@ -379,3 +379,31 @@ Dejaría **`totalCiudadUnaPasada`** como implementación principal del motor.
 - **Tiempo:** baja de cuadrático a lineal $O(n)$ porque cada consulta/inserción en `Set` y `Map` es en promedio $O(1)$.
 - **Memoria:** sube el espacio auxiliar a $O(u)$ (en el peor caso, si todos los clientes son distintos, $O(n)$), ya que se almacenan claves de clientes en `vistos`/`recurrentes` o en las entradas del `Map`. En un servidor con `100.000` ventas, este costo extra de RAM es asumible a cambio de evitar bloqueos de minutos.
 omitido (>10k)' │ '58.56 ms' │ '35.10 ms' 
+
+
+---
+
+## Campaña de fin de año: complementos y frecuencias con `Map`
+
+### 1. Fuerza bruta vs. optimizada (`comboRegalo`)
+- **`comboRegaloFuerzaBruta(catalogo, valor)`:** prueba todos los pares `(i, j)` con dos ciclos anidados. Complejidad temporal **$O(n^2)$** y espacial **$O(1)$**.
+- **`comboRegalo(catalogo, valor)`:** recorre el catálogo **una sola vez** guardando en un `Map` (`preciosVistos`) los precios ya visitados. Para cada producto consulta si existe su complemento (`valor - precio`) en tiempo promedio $O(1)$.
+
+### 2. Traza de `comboRegalo(catalogo, 87000)`
+
+| Paso | Producto | Precio | Complemento (`87000 - precio`) | ¿Está en `preciosVistos`? | Acción / Estado del `Map` |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| 1 | `Origen Nariño 250 g` | `26000` | `61000` | No | Guarda `26000 → Nariño` |
+| 2 | `Origen Huila 500 g` | `42000` | `45000` | No | Guarda `42000 → Huila 500 g` |
+| 3 | `Origen Sierra 500 g` | `45000` | `42000` | **Sí** | Retorna `[Origen Huila 500 g, Origen Sierra 500 g]` |
+
+### 3. Regla de desempate (`productoEstrellaPorCiudad`)
+- Si en una ciudad dos o más productos empatan con la mayor cantidad de apariciones, se conserva **el primero que alcanzó ese máximo** según el orden en que aparece en `conteoProductos` (orden de inserción en el `Map`), usando comparación estricta (`cantidad > maxApariciones`).
+
+### 4. Clasificación de complejidad Big O
+
+| Función | Tiempo | Espacio | Justificación |
+| :--- | :---: | :---: | :--- |
+| `comboRegalo` | $O(n)$ | $O(n)$ | Un solo recorrido sobre el catálogo; `has`/`get`/`set` en `Map` son $O(1)$ en promedio. |
+| `productoEstrellaPorCiudad` | $O(n)$ | $O(n)$ | Un recorrido para contar frecuencias en `Map` anidado por ciudad y otro sobre las claves para hallar el máximo de cada ciudad (total acotado por `n`). |
+| `primerClienteUnico` | $O(n)$ | $O(n)$ | Dos recorridos lineales secuenciales (`O(2n) = O(n)`) y un `Map` de frecuencias por cliente. |
