@@ -254,3 +254,48 @@ Si `n` se multiplica por 10:
 - **`totalPorCiudad` — O(n):**
   - *Justificación por código:* un único ciclo `for...of` que normaliza la clave y acumula en un objeto diccionario en tiempo promedio constante
   - *Justificación por números:* crece ~`10x` al multiplicar `n` por 10 (`~2n` operaciones)
+
+
+  ---
+
+## Diagnóstico de `clientesRecurrentes` (ciclos anidados y costo oculto)
+
+### 1. Verificación con datos del Día 1
+- **Salida obtenida:** `["C01", "C02", "C03"]`.
+- **Estado:** Correcta.
+
+### 2. Traza con un arreglo de 5 ventas
+Supongamos `ventas = [C01, C02, C01, C03, C02]` (`n = 5`):
+- `i = 0` (`C01`): compara `j = 1, 2, 3, 4` → **4 comparaciones** (coincide en `j = 2`, agrega `C01`).
+- `i = 1` (`C02`): compara `j = 2, 3, 4` → **3 comparaciones** (coincide en `j = 4`, agrega `C02`).
+- `i = 2` (`C01`): compara `j = 3, 4` → **2 comparaciones**.
+- `i = 3` (`C03`): compara `j = 4` → **1 comparación**.
+- `i = 4`: no hay `j > 4` → **0 comparaciones**.
+- **Total de comparaciones para `n = 5`:** `4 + 3 + 2 + 1 = 10`.
+- **Generalización para `n` ventas:** $\frac{n(n - 1)}{2}$ comparaciones de pares `(i, j)`.
+
+### 3. Medición de tiempos reales
+| `n` | Tiempo medido (`console.timeEnd`) | 
+| :---: | :---: |
+| `1.000` | *5.62ms* |
+| `2.000` | *17.57ms* | 
+| `4.000` | *67.78ms* | 
+| `8.000` | *285.14ms* | 
+| `16.000` | *984.8ms* | 
+
+### 4. Análisis de duplicación y complejidad $O(n^2)$
+Cuando `n` se duplica, la cantidad de pares crece aproximadamente por $2^2 = 4$, por lo que el tiempo se multiplica cerca de **4 veces**. Eso corresponde a un crecimiento cuadrático $O(n^2)$.
+
+### 5. Estimaciones para 100.000 y 1.000.000 de ventas
+A partir de tu última medición real $T_{16000}$:
+- **Para `100.000` ventas** ($\text{factor} = \frac{100000}{16000} = 6.25$):
+  $$T_{100000} \approx T_{16000} \times (6.25)^2 = T_{16000} \times 39.0625$$
+  *(Ejecutar solo si el resultado es menor a 120 segundos / 2 minutos).*
+- **Para `1.000.000` de ventas** ($\text{factor} = \frac{1000000}{16000} = 62.5$):
+  $$T_{1000000} \approx T_{16000} \times (62.5)^2 = T_{16000} \times 3906.25$$
+
+### 6. Costo oculto de `recurrentes.includes(ventas[i].cliente)`
+`Array.prototype.includes` no es instantáneo: recorre secuencialmente el arreglo `recurrentes` hasta encontrar el elemento o llegar al final. En el peor caso (cuando hay muchos clientes distintos que no están aún en `recurrentes`), cada coincidencia suma un recorrido extra de tamaño $O(k)$ (hasta $O(n)$), multiplicando aún más el trabajo efectivo dentro del ciclo anidado.
+
+### 7. Conclusión para la gerente
+El reporte de clientes recurrentes no está fallando; el problema es que revisa las ventas comparando cada compra contra todas las demás de forma cruzada. Con unas pocas ventas eso es instantáneo, pero cuando el historial crece a miles o cientos de miles de registros, el esfuerzo se dispara de golpe y el sistema parece congelarse durante minutos.
