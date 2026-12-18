@@ -334,3 +334,4 @@ En notación Big O se describe la **tasa de crecimiento asintótica**, no el con
 Dejaría **`totalCiudadUnaPasada`** como implementación principal del motor.
 - **Recursos:** evita 3 arreglos intermedios en cada consulta, reduce el consumo pico de memoria y disminuye la presión sobre el *garbage collector* en servidores con RAM limitada.
 - **Legibilidad:** la función es corta, explícita y fácil de auditar; si se desea mantener la claridad declarativa, se puede extraer la normalización a una ayuda pequeña sin pagar el costo de encadenar múltiples pasadas sobre `ventas`.
+
