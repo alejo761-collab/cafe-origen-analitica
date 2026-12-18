@@ -101,7 +101,7 @@ FIN
 ## Verificación manual y resultados de pruebas (`analitica.js` y `datos.js`)
 
 
-## 1. Traza de `totalVendido(ventas)` con `arrayConDatos`
+### 1. Traza de `totalVendido(ventas)` con `arrayConDatos`
 
 En `analitica.js`, `valorVenta(venta)` calcula `venta.cantidad * venta.precio` y `totalVendido(ventas)` acumula ese valor en `total` recorriendo `ventas` con `for (const venta of ventas)`.
 
@@ -127,7 +127,7 @@ En `analitica.js`, `valorVenta(venta)` calcula `venta.cantidad * venta.precio` y
 
 ---
 
-## 2. Traza de `unidadesVendidas(ventas)` con `arrayConDatos`
+### 2. Traza de `unidadesVendidas(ventas)` con `arrayConDatos`
 
 En `analitica.js`, `unidadesVendidas(ventas)` recorre `ventas` con `for (const u of ventas)` y suma `u.cantidad` en `unidades`.
 
@@ -151,7 +151,7 @@ En `analitica.js`, `unidadesVendidas(ventas)` recorre `ventas` con `for (const u
 - **Salida del programa (`unidadesVendidas(arrayConDatos)`):** `21`
 - **Comprobación:** Coincide con el programa.
 
-## 3. Comportamiento con el arreglo vacío `[]`
+### 3. Comportamiento con el arreglo vacío `[]`
 
 | Función | Qué devuelve con `[]` | Motivo |
 | :--- | :---: | :--- |
@@ -162,3 +162,48 @@ En `analitica.js`, `unidadesVendidas(ventas)` recorre `ventas` con `for (const u
 | `ticketPromedio(ventas)` | `0` | Evita dividir por `0` (lo cual daría `NaN`) cuando no hay unidades vendidas. |
 | `ventasPorCiudad(ventas, ciudad)` | `0` | Si no hay ventas para evaluar, el total vendido en esa ciudad es `0`. |
 
+## DIA 3 — Métodos de arreglo, agrupaciones y ranking
+
+### Preguntas sobre colecciones por función
+
+1. **`totalVendidoM(ventas)`**
+   - **¿Qué recorro?** El arreglo `ventas`.
+   - **¿Qué filtro?** Nada (se evalúan todas las ventas).
+   - **¿Qué transformo?** Cada objeto `venta` en su valor monetario mediante `valorVenta(venta)` (`cantidad * precio`).
+   - **¿Qué acumulo?** La suma total en dinero (`acumulador + valor`), partiendo desde `0`.
+   - **¿Cómo agrupo?** No agrupa por categoría; consolida todo en un único valor numérico total.
+
+2. **`unidadesVendidasM(ventas)`**
+   - **¿Qué recorro?** El arreglo `ventas`.
+   - **¿Qué filtro?** Nada (se recorren todos los registros).
+   - **¿Qué transformo?** Cada objeto `venta` en su propiedad `venta.cantidad`.
+   - **¿Qué acumulo?** La cantidad total de unidades vendidas, partiendo desde `0`.
+   - **¿Cómo agrupo?** No agrupa; resume todas las cantidades en un solo total.
+
+3. **`ventasPorCiudadM(ventas, ciudad)`**
+   - **¿Qué recorro?** El arreglo `ventas`.
+   - **¿Qué filtro?** Las ventas cuya `venta.ciudad` normalizada (sin espacios extremos, en minúsculas y sin tildes) coincida con `ciudad` normalizada.
+   - **¿Qué transformo?** Cada venta filtrada en su valor monetario (`valorVenta(venta)`).
+   - **¿Qué acumulo?** La suma en dinero de las ventas correspondientes a esa ciudad, iniciando en `0`.
+   - **¿Cómo agrupo?** Filtra y acumula bajo un único criterio de ciudad solicitada.
+
+4. **`totalPorCiudad(ventas)`**
+   - **¿Qué recorro?** El arreglo `ventas`.
+   - **¿Qué filtro?** Descarta registros sin nombre de ciudad válido; los demás entran al cálculo.
+   - **¿Qué transformo?** Cada venta en su clave normalizada de ciudad y su valor monetario (`valorVenta(venta)`).
+   - **¿Qué acumulo?** El total vendido en dinero por cada ciudad dentro de un objeto diccionario (`{}`).
+   - **¿Cómo agrupo?** Usando un objeto diccionario indexado por el nombre canónico de la ciudad (por ejemplo `"Medellín"`, `"Bogotá"`, `"Cali"`, `"Pereira"`), sumando en la misma clave variantes como `"Bogotá"` y `"Bogotá "` o `"Medellín"` y `"medellín"`.
+
+5. **`unidadesPorProducto(ventas)`**
+   - **¿Qué recorro?** El arreglo `ventas`.
+   - **¿Qué filtro?** Ignora elementos sin `venta.producto`; toma el resto.
+   - **¿Qué transformo?** Cada venta en el par clave-valor formado por `venta.producto` y `venta.cantidad`.
+   - **¿Qué acumulo?** Las unidades vendidas de cada producto en un objeto diccionario (`{}`).
+   - **¿Cómo agrupo?** Usando un objeto diccionario donde cada `venta.producto` actúa como clave y acumula su `venta.cantidad`.
+
+6. **`topProductosPorValor(ventas, k)`**
+   - **¿Qué recorro?** Primero `ventas` para sumar el valor por producto, luego las entradas (`Object.entries`) para ordenar y finalmente los primeros `k` elementos.
+   - **¿Qué filtro?** Ignora entradas sin `venta.producto` y luego recorta con `.slice(0, k)` para quedarnos con los `k` primeros.
+   - **¿Qué transformo?** Primero acumulo `{ [producto]: totalGenerado }`, luego convierto a arreglo con `[...Object.entries(...)]` y al final mapeo los `k` mejores a objetos `{ producto, totalGenerado }`.
+   - **¿Qué acumulo?** El ingreso total (`valorVenta(venta)`) generado por cada producto.
+   - **¿Cómo agrupo?** Primero agrupo el dinero total por `venta.producto` en un objeto diccionario, copio el arreglo de entradas con el operador de propagación (`...`), ordeno de mayor a menor con `.sort((a, b) => b[1] - a[1])` sin mutar `ventas` y tomo `k` con `.slice(0, k)`.
