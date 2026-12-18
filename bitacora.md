@@ -434,3 +434,27 @@ Precios ordenados: `[18000, 26000, 35000, 42000, 45000, 79000, 95000, 120000]`
 - **`mejorSemanaBruta(dias, k)`:** tiempo **$O(n \cdot k)$** (por cada inicio suma `k` elementos), espacio **$O(1)$**.
 - **`mejorSemana(dias, k)`:** tiempo **$O(n)$** (calcula la primera ventana y luego hace una suma y una resta por paso, sin recalcular el bloque), espacio **$O(1)$**.
 - **`parMasCercano(precios, presupuesto)`:** tiempo **$O(n \log n)$** por el `.sort()` numérico previo (los dos punteros en sí son $O(n)$, pero el ordenamiento domina la cota), espacio **$O(n)$** por la copia `[...normalizados]`.
+
+
+
+## Cierre v1.0 — Resumen de los 12 MiniRetos y estrategias de optimización
+
+1. **Diccionario y casos borde:** definición de esquema de ventas y validación de entradas vacías/nulas.
+2. **Indicadores base:** `valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`.
+3. **Ciclos vs. métodos:** paridad entre bucles y `map`/`filter`/`reduce`, conservación del orden.
+4. **Agrupaciones y reporte v0.1:** normalización de ciudades, top de productos y formato `es-CO`.
+5. **Generador y contador de operaciones:** `generarVentas(n)` y medición empírica de crecimiento.
+6. **Diagnóstico $O(n^2)$:** trazas, `console.time` y costo oculto de `includes` en `clientesRecurrentes`.
+7. **Complejidad espacial:** `totalCiudadCadena` vs. `totalCiudadUnaPasada` y simplificación $O(4n) \rightarrow O(n)$.
+8. **Informe `RENDIMIENTO.md` (v0.2):** tablas, proyecciones a 1.000.000, riesgos y revisión de pares.
+9. **Optimización de recurrencia:** reemplazo de búsqueda anidada por `Set` y `Map` en $O(n)$.
+10. **Complementos y frecuencias:** búsqueda de pares con `Map` de complementos y conteos por ciudad/cliente.
+11. **Ventana deslizante y dos punteros:** `mejorSemana` en $O(n)$ y `parMasCercano` sobre datos ordenados.
+12. **Entrega v1.0:** integración en `src/reporte.js` con `process.argv`, comparativa v0.1 vs. v1.0 y clon limpio.
+
+### Estrategias aplicadas en cada optimización
+- **Recurrencia (`clientesRecurrentesSet` / `comprasPorCliente`):** hashing en memoria ($O(1)$ promedio) para eliminar pares cruzados y búsquedas lineales.
+- **Totales por ciudad (`totalCiudadUnaPasada`):** fusión de etapas en un solo `for...of` para eliminar arreglos intermedios.
+- **Complementos (`comboRegalo`):** consulta del complemento `valor - precio` en un `Map` en una pasada.
+- **Series temporales (`mejorSemana`):** ventana deslizante (`+entra -sale`) en lugar de re-sumar bloques de tamaño `k`.
+- **Presupuestos (`parMasCercano`):** ordenamiento previo + dos punteros convergentes.

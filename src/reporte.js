@@ -1,3 +1,7 @@
+const ventasDia1 = require("./datos")
+const catalogo = require("./catalogo")
+const { generarVentas } = require("./generador")
+
 const ventas = require("./datos")
 const {
     totalVendido,
@@ -7,7 +11,12 @@ const {
     totalPorCiudad,
     unidadesPorProducto,
     topProductosPorValor,
-    ventasDelDia
+    ventasDelDia,
+    clientesRecurrentesSet,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    comboRegalo,
+    mejorSemana
 } = require("./analitica")
 
 function formatoCOP(valor) {
@@ -15,7 +24,7 @@ function formatoCOP(valor) {
     if (!Number.isFinite(numero)) return "$ 0"
     return `$ ${numero.toLocaleString("es-CO")} `
 }
-function imprimirResumenDia(titulo, fecha) {
+function imprimirResumenDia(ventas, titulo, fecha) {
     const ventasDia = ventasDelDia(ventas, fecha)
     console.log(`\n ${titulo} (${fecha}) `)
     console.log("-".repeat(45))
@@ -35,8 +44,14 @@ function imprimirResumenDia(titulo, fecha) {
     console.log(`Ticket prom.  : ${formatoCOP(ticketDia)}`)
 }
 function ejecutarReporte() {
+    console.time("tiempo_total_reporte")
+
+    const arg = process.argv[2]
+    const n = arg ? Number(arg) : null
+    const ventas = n && Number.isInteger(n) && n > 0 ? generarVentas(n) : ventasDia1
+    const origen = n && Number.isInteger(n) && n > 0 ? `Generador (${n} ventas)` : "Día 1 (datos.js)"
     console.log("==================================================")
-    console.log("        REPORTE DE NEGOCIO - CAFE ORIGEN (v0.1)   ")
+    console.log("        REPORTE DE NEGOCIO - CAFE ORIGEN (v1.0 )   ")
     console.log("==================================================")
 
     const totalGeneral = totalVendido(ventas)
@@ -78,8 +93,45 @@ function ejecutarReporte() {
     }))
     console.log("\n4. TOP 3 DE PRODUCTOS POR VALOR");
     console.table(top3);
-    imprimirResumenDia("RESUMEN DIA CON VENTAS", "2026-09-01")
-    imprimirResumenDia("RESUMEN DIA SIN VENTAS", "2026-09-10")
+    imprimirResumenDia(ventas, "RESUMEN DIA CON VENTAS", ventas[0] ? ventas[0].fecha : "2026-09-01")
+    imprimirResumenDia(ventas, "RESUMEN DIA SIN VENTAS", "2026-09-10")
+
+    const recurrentes = clientesRecurrentesSet(ventas)
+    console.log("\n5. CLIENTES RECURRENTES (O(n) con Set)")
+    console.log("-".repeat(45))
+    console.log(`Total de recurrentes: ${recurrentes.length}`)
+    console.log(recurrentes.length > 20 ? `${recurrentes.slice(0, 20).join(", ")} ...` : recurrentes)
+
+
+    const estrellas = productoEstrellaPorCiudad(ventas)
+    const tablaEstrellas = Object.entries(estrellas).map(([ciudad, producto]) => ({
+        Ciudad: ciudad,
+        "Producto estrella": producto
+    }))
+
+    console.log("\n6. PRODUCTO ESTRELLA POR CIUDAD")
+    console.table(tablaEstrellas)
+
+    const combo = comboRegalo(catalogo, 87000)
+    console.log("\n7. COMBO DE REGALO SUGERIDO ($ 87.000)")
+    console.log("-".repeat(45))
+    console.log(combo ? combo.map((p) => `${p.producto} (${formatoCOP(p.precio)})`).join(" + ") : "Sin combinación")
+
+    const clienteCupon = primerClienteUnico(ventas)
+    console.log("\n8. CLIENTE PARA CUPÓN (COMPRA ÚNICA)")
+    console.log("-".repeat(45))
+    console.log(clienteCupon || "Ninguno")
+
+    const seriesDiarias = ventas.map((v) => v.cantidad * v.precio)
+    const k = Math.min(7, seriesDiarias.length)
+    const mejorSem = mejorSemana(seriesDiarias, k)
+    console.log("\n9. MEJOR SEMANA (VENTANA DESLIZANTE)")
+    console.log("-".repeat(45))
+    console.log(mejorSem ? `Inicia en registro #${mejorSem.diaInicio} | Total: ${formatoCOP(mejorSem.total)}` : "N/A")
+
+    console.timeEnd("tiempo_total_reporte")
+
+
 }
 
 ejecutarReporte()

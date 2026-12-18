@@ -59,8 +59,8 @@ function ventasPorCiudad(ventas, ciudad) {
 const arregloVacio = [];
 const arrayUnElemento = [{ ciudad: "Latveria" }]
 const arrayConDatos = ventas
-
-console.log("<===== valorVenta =====>")
+if (require.main === module){
+    console.log("<===== valorVenta =====>")
 
 console.log(valorVenta(arregloVacio))
 console.log(valorVenta(arrayUnElemento))
@@ -95,7 +95,7 @@ console.log("<=====ventasPorCiudad=====>")
 console.log(ventasPorCiudad(arregloVacio, "Medellin"))
 console.log(ventasPorCiudad(arrayUnElemento, "Medellin"))
 console.log(ventasPorCiudad(arrayConDatos, "Medellin"))
-
+}
 function normalizarCiudad(ciudad) {
     return String(ciudad || "")
         .trim()

@@ -1,29 +1,22 @@
-# Cafe Origen Analitica (v0.1)
+# Cafe Origen Analitica (v1.0)
 
-Motor de analítica de ventas en Node.js para explorar registros, comparar funciones con ciclos frente a métodos de arreglo, generar un reporte de negocio por consola y documentar decisiones y depuración en la bitácora.
+Motor de analítica de ventas en Node.js para consultar indicadores, agrupaciones, campañas, ventanas de tiempo y rendimiento desde consola. Evoluciona el reporte base de v0.1 integrando búsquedas en tiempo lineal (`Set` / `Map`), ventana deslizante y dos punteros.
 
-## Estructura del proyecto
-
-- `datos.js` arreglo de ventas con `id`, `fecha`, `cliente`, `producto`, `ciudad`, `cantidad` y `precio`.
-- `analitica.js`: funciones de cálculo (`valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`), versiones con métodos (`totalVendidoM`, `unidadesVendidasM`, `ventasPorCiudadM`), agrupaciones/ranking (`totalPorCiudad`, `unidadesPorProducto`, `topProductosPorValor`) y filtro diario (`ventasDelDia`).
-- `explorar.js`: inspección inicial de registros y tabla completa por consola.
-- `verificar.js`: comprobación de paridad `OK` / `DIFERENTE` entre ciclos y métodos, agrupaciones, top de productos y conservación del orden original de `ventas`.
-- `src/reporte.js`: reporte de negocio v0.1 formateado en pesos colombianos (`es-CO`) con resumen general, ciudades, unidades por producto, top 3 y resumen diario (con ventas y sin ventas).
-- `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, tablas de traza, preguntas sobre colecciones y depuración de errores.
+> **Repositorio:** https://github.com/alejo761-collab/cafe-origen-analitica.git
 
 ## Cómo ejecutarlo
 
-Ejecuta los comandos desde la raíz del repositorio (`cafe-origen-analitica`):
+Ejecuta los comandos desde la raíz del repositorio:
 
 ```bash
-# 1. Reporte de negocio v0.1 (salida principal para gerencia)
-node src/reporte.js
+# Reporte principal con los 12 datos reales del Día 1
+node reporte.js
 
-# 2. Verificación de ciclos vs. métodos de arreglo
+# Reporte principal con n ventas generadas
+node reporte.js 100000
+
+# Scripts de verificación y medición 
 node verificar.js
-
-# 3. Exploración rápida de datos
+node verificar-pasadas.js
+node verificar-ventanas.js
 node explorar.js
-
-# 4. Pruebas directas del módulo (si están protegidas con require.main === module)
-node analitica.js

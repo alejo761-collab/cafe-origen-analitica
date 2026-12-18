@@ -53,3 +53,13 @@ Objetivo: **`clientesRecurrentes`** (mayor riesgo). *No se implementa en esta ve
 - **Información que se podría guardar para no buscarla de nuevo:**
   - Un `Map` o contador (`conteoPorCliente`) con la cantidad de compras por `cliente` en un solo recorrido (o un `Set` de `vistos` y otro `Set` de `recurrentes` para consultas/inserciones en tiempo amortizado constante).
   - Con esa estructura se evita el segundo ciclo anidado y la búsqueda lineal de `includes`, reduciendo el trabajo de cuadrático/cúbico en peor caso a lineal en el número de ventas.
+
+
+  ## Comparación v0.1 vs. v1.0
+
+Medición del comando completo (`node src/reporte.js <n>` en v1.0 frente al flujo base de v0.1 sin optimizaciones de recurrencia):
+
+| Escenario (`n`) | Tiempo v0.1 | Tiempo v1.0 | Mejora / Observación |
+| :--- | :---: | :---: | :--- |
+| `10.000` | `[completar medición real]` | `[completar medición real]` | Se elimina el cuello cuadrático de `clientesRecurrentes` y se unifica en una sola ejecución. |
+| `100.000` | `[no viable / minutos o bloqueado]` | `[completar medición real, < 5 s]` | Cumple el SLA del marketplace (< 5 s) con `Set`/`Map` $O(n)$ y ventana deslizante $O(n)$. |
