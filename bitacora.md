@@ -407,3 +407,30 @@ omitido (>10k)' │ '58.56 ms' │ '35.10 ms'
 | `comboRegalo` | $O(n)$ | $O(n)$ | Un solo recorrido sobre el catálogo; `has`/`get`/`set` en `Map` son $O(1)$ en promedio. |
 | `productoEstrellaPorCiudad` | $O(n)$ | $O(n)$ | Un recorrido para contar frecuencias en `Map` anidado por ciudad y otro sobre las claves para hallar el máximo de cada ciudad (total acotado por `n`). |
 | `primerClienteUnico` | $O(n)$ | $O(n)$ | Dos recorridos lineales secuenciales (`O(2n) = O(n)`) y un `Map` de frecuencias por cliente. |
+
+
+---
+
+## Ventana deslizante y dos punteros
+
+### 1. Tres primeras posiciones de la ventana (`k = 7` en septiembre)
+- **Posición 1 (días 1–7):** `[320, 410, 280, 390, 510, 620, 700]` → total = `3230`
+- **Posición 2 (días 2–8):** `[410, 280, 390, 510, 620, 700, 300]` → total = `3210` (`3230 + 300 - 320`)
+- **Posición 3 (días 3–9):** `[280, 390, 510, 620, 700, 300, 290]` → total = `3090` (`3210 + 290 - 410`)
+
+### 2. Resultado en septiembre
+- Se identifica la mejor semana con su `diaInicio` y `total` exactos según la salida de `src/verificar_ventanas.js` (ambas versiones coinciden).
+
+### 3. Traza de `parMasCercano` para presupuesto `100.000`
+Precios ordenados: `[18000, 26000, 35000, 42000, 45000, 79000, 95000, 120000]`
+- `izq = 0 (18000)`, `der = 7 (120000)` → suma `138000 > 100000` → mueve `der--` (hay que bajar el total).
+- `izq = 0 (18000)`, `der = 6 (95000)` → suma `113000 > 100000` → mueve `der--`.
+- `izq = 0 (18000)`, `der = 5 (79000)` → suma `97000 <= 100000` → guarda mejor (`97000`) y mueve `izq++` (busca acercarse más al presupuesto).
+- `izq = 1 (26000)`, `der = 5 (79000)` → suma `105000 > 100000` → mueve `der--`.
+- `izq = 1 (26000)`, `der = 4 (45000)` → suma `71000 <= 100000` (menor que `97000`) → mueve `izq++`.
+- Continúa hasta `izq >= der`; retorna `[18000, 79000]` (`97000`).
+
+### 4. Complejidad y justificación Big O
+- **`mejorSemanaBruta(dias, k)`:** tiempo **$O(n \cdot k)$** (por cada inicio suma `k` elementos), espacio **$O(1)$**.
+- **`mejorSemana(dias, k)`:** tiempo **$O(n)$** (calcula la primera ventana y luego hace una suma y una resta por paso, sin recalcular el bloque), espacio **$O(1)$**.
+- **`parMasCercano(precios, presupuesto)`:** tiempo **$O(n \log n)$** por el `.sort()` numérico previo (los dos punteros en sí son $O(n)$, pero el ordenamiento domina la cota), espacio **$O(n)$** por la copia `[...normalizados]`.

@@ -263,7 +263,7 @@ function comprasPorCliente(ventas) {
 }
 
 function comboRegaloFuerzaBruta(catalogo, valor) {
-    if (!Array.isArray(catalogo) || catalogo.lengt < 2) {
+    if (!Array.isArray(catalogo) || catalogo.length < 2) {
 
         return null
     }
@@ -365,6 +365,87 @@ function primerClienteUnico(ventas) {
     return null
 }
 
+function mejorSemanaBruta(dias, k) {
+    if (!Array.isArray(dias) || dias.length === 0 || typeof k !== 'number' || k <= 0 || k > dias.length) {
+        return null
+    }
+
+    let maxTotal = -Infinity
+    let diaInicio = 0
+
+    for (let i = 0; i <= dias.length - k; i++) {
+        let suma = 0
+        for (let j = i; j < i + k; j++) {
+            suma += dias[j]
+        }
+        if (suma > maxTotal) {
+            maxTotal = suma
+            diaInicio = i + 1
+        }
+    }
+    return { total: maxTotal, diaInicio }
+}
+
+function mejorSemana(dias, k) {
+    if (!Array.isArray(dias) || dias.length === 0 || typeof k !== 'number' || k <= 0 || k > dias.length) {
+        return null
+    }
+    let sumaVentana = 0
+    for (let i = 0; i < k; i++) {
+        sumaVentana += dias[i]
+    }
+    let maxTotal = sumaVentana
+    let diaInicio = 1
+    for (let i = k; i < dias.length; i++) {
+        sumaVentana += dias[i] - dias[i - k]
+        if (sumaVentana > maxTotal) {
+            maxTotal = sumaVentana
+            diaInicio = i - k + 2
+        }
+    }
+    return { total: maxTotal, diaInicio }
+}
+
+
+function parMasCercano(precios, presupuesto) {
+    if (!Array.isArray(precios) || precios.length < 2 || typeof presupuesto !== 'number') {
+        return null;
+    }
+    const normalizados = precios
+        .map((item) =>
+            typeof item === "number"
+                ? { producto: null, precio: item }
+                : { producto: item.producto, precio: item.precio }
+        )
+        .filter((item) => typeof item.precio === "number" && Number.isFinite(item.precio))
+
+    if (normalizados.length < 2) {
+        return null;
+    }
+
+    const ordenados = [...normalizados].sort((a, b) => a.precio - b.precio)
+
+    let izq = 0
+    let der = ordenados.length - 1
+    let mejorSuma = -Infinity
+    let mejorPar = null
+
+    while (izq < der) {
+        const suma = ordenados[izq].precio + ordenados[der].precio
+
+        if (suma <= presupuesto) {
+            if (suma > mejorSuma) {
+                mejorSuma = suma;
+                mejorPar = [ordenados[izq], ordenados[der]]
+            }
+            izq++
+        } else {
+            der--
+        }
+    }
+
+    return mejorPar
+}
 
 
 module.exports = {
@@ -389,7 +470,10 @@ module.exports = {
     comboRegaloFuerzaBruta,
     comboRegalo,
     productoEstrellaPorCiudad,
-    primerClienteUnico
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };
 
 
